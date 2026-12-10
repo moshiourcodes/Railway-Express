@@ -2,6 +2,7 @@
 
 
 import { ObjectId } from "mongodb";
+import { db } from "../../config/db.ts";
 
 export interface Train {
   _id: ObjectId;
@@ -36,4 +37,4 @@ export interface Train {
 //   | "fare"
 // >;
 
-// export const trainCollection = db.collection<Train>("trains");
+export const trainCollection = db.collection<Train>("trains");
