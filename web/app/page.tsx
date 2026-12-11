@@ -1,4 +1,5 @@
 import { Hero } from "@/components/hero"
+import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 
 export default function Page() {
@@ -8,6 +9,7 @@ export default function Page() {
       <main>
         <Hero />
       </main>
+      <SiteFooter />
     </>
   )
 }

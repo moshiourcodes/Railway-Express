@@ -3,7 +3,15 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Menu, X } from "lucide-react"
+import { Menu, Moon, Sun, X } from "lucide-react"
+import { useTheme } from "next-themes"
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  type Variants,
+} from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -15,6 +23,20 @@ const navigation = [
 
 const linkFocus =
   "outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2"
+
+const navStagger: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.07, delayChildren: 0.05 } },
+}
+
+const navItem: Variants = {
+  hidden: { opacity: 0, y: -8 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+  },
+}
 
 function RailMark() {
   return (
@@ -28,13 +50,13 @@ function RailMark() {
     >
       <path
         d="M8 3.5v17M16 3.5v17"
-        stroke="#21B8CF"
+        stroke="var(--color-brand-cyan)"
         strokeWidth="2.2"
         strokeLinecap="round"
       />
       <path
         d="M4.5 8h15M4.5 16h15"
-        stroke="#F5F8FC"
+        stroke="var(--color-foreground)"
         strokeWidth="2.2"
         strokeLinecap="round"
       />
@@ -42,9 +64,38 @@ function RailMark() {
   )
 }
 
+function ThemeToggle({ className }: { className?: string }) {
+  const { resolvedTheme, setTheme } = useTheme()
+
+  return (
+    <button
+      type="button"
+      aria-label="Toggle color theme"
+      title="Toggle color theme"
+      onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+      className={cn(
+        "grid size-9 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-brand-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        className,
+      )}
+    >
+      <Moon className="size-4 dark:hidden" aria-hidden="true" />
+      <Sun className="hidden size-4 dark:block" aria-hidden="true" />
+    </button>
+  )
+}
+
 export function SiteHeader() {
   const pathname = usePathname()
+  const reduceMotion = useReducedMotion()
+  const { scrollY, scrollYProgress } = useScroll()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [hoveredHref, setHoveredHref] = useState<string | null>(null)
+  const [scrolled, setScrolled] = useState(false)
+
+  useMotionValueEvent(scrollY, "change", (value) => {
+    const next = value > 8
+    setScrolled((current) => (current === next ? current : next))
+  })
 
   useEffect(() => {
     function closeOnEscape(event: KeyboardEvent) {
@@ -58,8 +109,20 @@ export function SiteHeader() {
   }, [])
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#DDE5EF] bg-white">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
+    <motion.header
+      className="sticky top-0 z-50 border-b border-border bg-card"
+      animate={
+        reduceMotion
+          ? undefined
+          : {
+              boxShadow: scrolled
+                ? "0 12px 30px -24px rgba(0,0,0,0.6)"
+                : "0 0 0 0 rgba(0,0,0,0)",
+            }
+      }
+      transition={{ duration: 0.3 }}
+    >
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 sm:px-6 lg:px-8">
         <Link
           href="/"
           aria-label="Railway Express home"
@@ -69,51 +132,73 @@ export function SiteHeader() {
             linkFocus,
           )}
         >
-          <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-navy shadow-[0_6px_14px_-8px_rgba(16,30,53,0.9)]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-tile shadow-[0_6px_14px_-8px_rgba(0,0,0,0.9)]">
             <RailMark />
           </span>
           <span className="flex flex-col">
-            <span className="font-heading text-[15px] font-extrabold leading-none tracking-[-0.02em] text-navy">
+            <span className="font-heading text-[15px] font-extrabold leading-none tracking-[-0.02em] text-foreground">
               RAILWAY
             </span>
-            <span className="mt-[5px] text-[9px] font-bold leading-none tracking-[0.3em] text-brand-blue">
+            <span className="mt-1.25 text-[9px] font-bold leading-none tracking-[0.3em] text-brand-blue">
               EXPRESS
             </span>
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <motion.nav
+          aria-label="Primary"
+          className="hidden items-center gap-1 md:flex"
+          initial={reduceMotion ? false : "hidden"}
+          animate="show"
+          variants={navStagger}
+        >
           {navigation.map(({ label, href }) => {
             const active = pathname === href
 
             return (
-              <Link
+              <motion.div
                 key={href}
-                href={href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative rounded-md px-3.5 py-2 text-sm font-medium transition-colors",
-                  linkFocus,
-                  active ? "text-navy" : "text-slate-ink hover:text-navy",
-                )}
+                variants={navItem}
+                onMouseEnter={() => setHoveredHref(href)}
+                onMouseLeave={() => setHoveredHref(null)}
+                onFocus={() => setHoveredHref(href)}
+                onBlur={() => setHoveredHref(null)}
+                className="relative"
               >
-                {label}
-                {active ? (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-3 -bottom-px h-[2px] rounded-full bg-brand-cyan"
-                  />
-                ) : null}
-              </Link>
+                <Link
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative block rounded-md px-3.5 py-2 text-sm font-medium transition-colors",
+                    linkFocus,
+                    active
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {label}
+                </Link>
+                <motion.span
+                  aria-hidden="true"
+                  className="absolute inset-x-3 -bottom-px h-0.5 origin-left rounded-full bg-brand-cyan"
+                  initial={false}
+                  animate={{ scaleX: active || hoveredHref === href ? 1 : 0 }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.28,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                />
+              </motion.div>
             )
           })}
-        </nav>
+        </motion.nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle />
           <Link
             href="/login"
             className={cn(
-              "rounded-lg border border-[#DDE5EF] px-4 py-2 text-sm font-semibold text-navy transition-colors hover:border-navy/25 hover:bg-ice",
+              "rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-ring/40 hover:bg-muted",
               linkFocus,
             )}
           >
@@ -122,7 +207,7 @@ export function SiteHeader() {
           <Link
             href="/signup"
             className={cn(
-              "rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1B2F52]",
+              "rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90",
               linkFocus,
             )}
           >
@@ -137,7 +222,7 @@ export function SiteHeader() {
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
-            "grid size-10 place-items-center rounded-lg border border-[#DDE5EF] text-navy transition-colors hover:bg-ice md:hidden",
+            "grid size-10 place-items-center rounded-lg border border-border text-foreground transition-colors hover:bg-muted md:hidden",
             linkFocus,
           )}
         >
@@ -150,17 +235,20 @@ export function SiteHeader() {
       </div>
 
       {menuOpen ? (
-        <nav
+        <motion.nav
           id="mobile-navigation"
           aria-label="Mobile"
-          className="border-t border-[#DDE5EF] bg-white px-5 pb-5 pt-2 shadow-[0_18px_30px_-24px_rgba(16,30,53,0.7)] md:hidden"
+          className="border-t border-border bg-card px-5 pb-5 pt-2 shadow-[0_18px_30px_-24px_rgba(0,0,0,0.7)] md:hidden"
+          initial={reduceMotion ? false : "hidden"}
+          animate="show"
+          variants={navStagger}
         >
-          <ul>
+          <motion.ul>
             {navigation.map(({ label, href }) => {
               const active = pathname === href
 
               return (
-                <li key={href}>
+                <motion.li key={href} variants={navItem}>
                   <Link
                     href={href}
                     aria-current={active ? "page" : undefined}
@@ -169,22 +257,23 @@ export function SiteHeader() {
                       "flex items-center border-l-2 py-3 text-sm font-medium transition-colors",
                       linkFocus,
                       active
-                        ? "border-brand-cyan pl-3 text-navy"
-                        : "border-transparent pl-3 text-slate-ink hover:text-navy",
+                        ? "border-brand-cyan pl-3 text-foreground"
+                        : "border-transparent pl-3 text-muted-foreground hover:text-foreground",
                     )}
                   >
                     {label}
                   </Link>
-                </li>
+                </motion.li>
               )
             })}
-          </ul>
-          <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#EDF1F6] pt-4">
+          </motion.ul>
+          <div className="mt-3 grid grid-cols-[auto_1fr_1fr] gap-3 border-t border-border pt-4">
+            <ThemeToggle />
             <Link
               href="/login"
               onClick={() => setMenuOpen(false)}
               className={cn(
-                "rounded-lg border border-[#DDE5EF] py-2.5 text-center text-sm font-semibold text-navy transition-colors hover:bg-ice",
+                "rounded-lg border border-border py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-muted",
                 linkFocus,
               )}
             >
@@ -194,15 +283,21 @@ export function SiteHeader() {
               href="/signup"
               onClick={() => setMenuOpen(false)}
               className={cn(
-                "rounded-lg bg-navy py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-[#1B2F52]",
+                "rounded-lg bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90",
                 linkFocus,
               )}
             >
               Sign Up
             </Link>
           </div>
-        </nav>
+        </motion.nav>
       ) : null}
-    </header>
+
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-brand-cyan"
+        style={{ scaleX: scrollYProgress }}
+      />
+    </motion.header>
   )
 }

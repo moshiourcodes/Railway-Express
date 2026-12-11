@@ -1,8 +1,15 @@
 "use client"
 
+import { useRef } from "react"
 import Image from "next/image"
 import { CircleCheck } from "lucide-react"
-import { motion, useReducedMotion, type Variants } from "motion/react"
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type Variants,
+} from "motion/react"
 
 import { BookingForm } from "@/components/booking-form"
 import { DepartureBoard } from "@/components/departure-board"
@@ -26,11 +33,18 @@ const photoReveal: Variants = {
 
 export function Hero() {
   const reduceMotion = useReducedMotion()
+  const sectionRef = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  })
+  const imageY = useTransform(scrollYProgress, [0, 1], [0, 80])
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="hero-heading"
-      className="relative isolate overflow-hidden bg-navy text-white"
+      className="relative isolate overflow-hidden bg-hero text-white"
     >
       <motion.div
         initial={reduceMotion ? false : "hidden"}
@@ -41,7 +55,8 @@ export function Hero() {
         <motion.div
           variants={photoReveal}
           aria-hidden="true"
-          className="absolute inset-0 -z-20"
+          className="absolute inset-x-0 -top-12 -bottom-12 -z-20"
+          style={reduceMotion ? undefined : { y: imageY }}
         >
           <Image
             src="/hero-train.jpg"
@@ -54,30 +69,30 @@ export function Hero() {
         </motion.div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(16,30,53,0.97)_0%,rgba(16,30,53,0.9)_35%,rgba(16,30,53,0.55)_66%,rgba(16,30,53,0.32)_100%)]"
+          className="hero-overlay pointer-events-none absolute inset-0 -z-10"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-linear-to-t from-navy via-navy/55 to-transparent"
+          className="hero-fade pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-2/3"
         />
 
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
           <motion.div variants={fadeUp} className="max-w-2xl">
             <h1
               id="hero-heading"
-              className="font-heading text-[clamp(2.5rem,4.8vw,3.75rem)] font-extrabold leading-[1.08] tracking-[-0.035em] drop-shadow-[0_2px_18px_rgba(16,30,53,0.45)]"
+              className="font-heading text-[clamp(2.5rem,4.8vw,3.75rem)] font-extrabold leading-[1.08] tracking-[-0.035em] drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)]"
             >
               Travel Smarter.
               <br />
               Travel with Confidence.
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-7 text-ice/85 sm:text-lg">
+            <p className="mt-6 max-w-xl text-base leading-7 text-white/85 sm:text-lg">
               Discover convenient train journeys across Bangladesh. Search routes,
               compare fares and book your tickets effortlessly.
             </p>
 
-            <p className="mt-5 flex items-center gap-2 text-sm text-ice/70">
+            <p className="mt-5 flex items-center gap-2 text-sm text-white/70">
               <CircleCheck
                 className="size-4 shrink-0 text-brand-cyan"
                 aria-hidden="true"

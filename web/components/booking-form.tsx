@@ -44,11 +44,11 @@ const months = [
 ]
 
 const fieldClass =
-  "relative flex min-h-[76px] w-full flex-col justify-center rounded-xl border border-navy/10 bg-ice px-4 py-2.5 transition-colors focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/20"
+  "relative flex min-h-[76px] w-full flex-col justify-center rounded-xl border border-border bg-ice px-4 py-2.5 transition-colors focus-within:border-brand-blue focus-within:ring-2 focus-within:ring-brand-blue/20"
 const labelClass =
-  "flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-ink"
+  "flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
 const controlClass =
-  "w-full appearance-none bg-transparent pr-6 font-heading text-[15px] font-bold text-navy outline-none"
+  "w-full appearance-none bg-transparent pr-6 font-heading text-[15px] font-bold text-foreground outline-none"
 
 function readableDate(value: string) {
   const [year, month, day] = value.split("-")
@@ -86,7 +86,7 @@ export function BookingForm() {
     <div>
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl bg-white p-4 shadow-[0_35px_70px_-45px_rgba(0,0,0,0.85)] sm:p-5 lg:p-6"
+        className="rounded-2xl bg-card p-4 shadow-[0_35px_70px_-45px_rgba(0,0,0,0.85)] sm:p-5 lg:p-6"
       >
         <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
           <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center">
@@ -114,7 +114,7 @@ export function BookingForm() {
                   ))}
                 </select>
                 <ChevronDown
-                  className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-slate-ink"
+                  className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
               </div>
@@ -129,7 +129,7 @@ export function BookingForm() {
               transition={{ duration: reduceMotion ? 0 : 0.35, ease: "easeOut" }}
               whileHover={reduceMotion ? undefined : { scale: 1.08 }}
               whileTap={reduceMotion ? undefined : { scale: 0.92 }}
-              className="grid size-10 place-items-center justify-self-start rounded-full border border-navy/10 bg-white text-navy shadow-sm transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 sm:justify-self-center"
+              className="grid size-10 place-items-center justify-self-start rounded-full border border-border bg-card text-foreground shadow-sm transition-colors hover:border-brand-blue hover:text-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 sm:justify-self-center"
             >
               <ArrowUpDown className="size-4.5 sm:hidden" aria-hidden="true" />
               <ArrowLeftRight className="hidden size-4.5 sm:block" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function BookingForm() {
                   ))}
                 </select>
                 <ChevronDown
-                  className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-slate-ink"
+                  className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
               </div>
@@ -181,7 +181,10 @@ export function BookingForm() {
                 setSummary("")
               }}
               required
-              className={cn(controlClass, "mt-1.5 pr-0 scheme-light")}
+              className={cn(
+                controlClass,
+                "mt-1.5 pr-0 scheme-light dark:scheme-dark",
+              )}
             />
           </div>
 
@@ -208,7 +211,7 @@ export function BookingForm() {
                 ))}
               </select>
               <ChevronDown
-                className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-slate-ink"
+                className="pointer-events-none absolute right-0 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
             </div>
@@ -219,7 +222,7 @@ export function BookingForm() {
             whileHover={reduceMotion ? undefined : { scale: 1.015 }}
             whileTap={reduceMotion ? undefined : { scale: 0.985 }}
             transition={{ duration: 0.16 }}
-            className="flex h-19 w-full items-center justify-center gap-2.5 rounded-xl bg-brand-blue px-8 font-heading text-[15px] font-bold text-white shadow-[0_14px_28px_-16px_rgba(37,99,235,0.95)] transition-colors hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 lg:min-w-47.5"
+            className="flex h-19 w-full items-center justify-center gap-2.5 rounded-xl bg-primary px-8 font-heading text-[15px] font-bold text-primary-foreground shadow-[0_14px_28px_-16px_rgba(37,99,235,0.95)] transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan focus-visible:ring-offset-2 lg:min-w-47.5"
           >
             <Search className="size-4.5" aria-hidden="true" />
             Search Trains
@@ -229,7 +232,7 @@ export function BookingForm() {
 
       <div aria-live="polite" className="min-h-6">
         {summary ? (
-          <p className="mt-3 flex items-start gap-2 text-sm text-ice/85">
+          <p className="mt-3 flex items-start gap-2 text-sm text-white/85">
             <Check className="mt-0.5 size-4 shrink-0 text-brand-cyan" aria-hidden="true" />
             {summary}
           </p>
