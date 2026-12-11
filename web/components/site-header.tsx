@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { Menu, Moon, Sun, X } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import { LogOut, Menu, Moon, Sun, X } from "lucide-react"
 import { useTheme } from "next-themes"
 import {
   motion,
@@ -14,6 +14,7 @@ import {
 } from "motion/react"
 
 import { cn } from "@/lib/utils"
+import { useSession, type SessionUser } from "@/lib/use-session"
 
 const navigation = [
   { label: "Home", href: "/" },
@@ -84,13 +85,42 @@ function ThemeToggle({ className }: { className?: string }) {
   )
 }
 
+function Avatar({ user }: { user: SessionUser }) {
+  const src = user.image?.trim() ? user.image : "/avatar-placeholder.svg"
+
+  return (
+    <span
+      role="img"
+      aria-label={`${user.name}'s profile picture`}
+      className="size-9 shrink-0 rounded-full border border-border bg-muted bg-center bg-cover"
+      style={{ backgroundImage: `url(${JSON.stringify(src)})` }}
+    />
+  )
+}
+
 export function SiteHeader() {
   const pathname = usePathname()
+  const router = useRouter()
+  const { user, loading, signOut } = useSession()
   const reduceMotion = useReducedMotion()
   const { scrollY, scrollYProgress } = useScroll()
   const [menuOpen, setMenuOpen] = useState(false)
   const [hoveredHref, setHoveredHref] = useState<string | null>(null)
   const [scrolled, setScrolled] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+
+  async function handleSignOut() {
+    setSigningOut(true)
+    const signedOut = await signOut()
+    setSigningOut(false)
+    setMenuOpen(false)
+
+    if (signedOut && pathname.startsWith("/dashboard")) {
+      router.push("/")
+    } else {
+      router.refresh()
+    }
+  }
 
   useMotionValueEvent(scrollY, "change", (value) => {
     const next = value > 8
@@ -195,24 +225,60 @@ export function SiteHeader() {
 
         <div className="hidden items-center gap-2 md:flex">
           <ThemeToggle />
-          <Link
-            href="/login"
-            className={cn(
-              "rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-ring/40 hover:bg-muted",
-              linkFocus,
-            )}
-          >
-            Login
-          </Link>
-          <Link
-            href="/signup"
-            className={cn(
-              "rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90",
-              linkFocus,
-            )}
-          >
-            Sign Up
-          </Link>
+          {loading ? (
+            <span aria-hidden="true" className="size-9 rounded-full bg-muted" />
+          ) : user ? (
+            <>
+              <Link
+                href="/dashboard"
+                title="Open dashboard"
+                aria-label={`Open dashboard for ${user.name}`}
+                className={cn(
+                  "flex items-center gap-2 rounded-lg border border-border py-1.5 pl-1.5 pr-3 transition-colors hover:border-ring/40 hover:bg-muted",
+                  linkFocus,
+                )}
+              >
+                <Avatar user={user} />
+                <span className="max-w-28 truncate text-sm font-semibold text-foreground">
+                  {user.name}
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                aria-label="Sign out"
+                title="Sign out"
+                className={cn(
+                  "grid size-9 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-brand-cyan disabled:opacity-60",
+                  linkFocus,
+                )}
+              >
+                <LogOut className="size-4" aria-hidden="true" />
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className={cn(
+                  "rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-ring/40 hover:bg-muted",
+                  linkFocus,
+                )}
+              >
+                Login
+              </Link>
+              <Link
+                href="/signup"
+                className={cn(
+                  "rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90",
+                  linkFocus,
+                )}
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -267,28 +333,70 @@ export function SiteHeader() {
               )
             })}
           </motion.ul>
+          {user ? (
+            <div className="mt-3 flex items-center gap-3 border-t border-border pt-4">
+              <Avatar user={user} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-foreground">
+                  {user.name}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {user.email}
+                </span>
+              </span>
+            </div>
+          ) : null}
+
           <div className="mt-3 grid grid-cols-[auto_1fr_1fr] gap-3 border-t border-border pt-4">
             <ThemeToggle />
-            <Link
-              href="/login"
-              onClick={() => setMenuOpen(false)}
-              className={cn(
-                "rounded-lg border border-border py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-muted",
-                linkFocus,
-              )}
-            >
-              Login
-            </Link>
-            <Link
-              href="/signup"
-              onClick={() => setMenuOpen(false)}
-              className={cn(
-                "rounded-lg bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90",
-                linkFocus,
-              )}
-            >
-              Sign Up
-            </Link>
+            {user ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "rounded-lg border border-border py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-muted",
+                    linkFocus,
+                  )}
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  disabled={signingOut}
+                  className={cn(
+                    "rounded-lg bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60",
+                    linkFocus,
+                  )}
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "rounded-lg border border-border py-2.5 text-center text-sm font-semibold text-foreground transition-colors hover:bg-muted",
+                    linkFocus,
+                  )}
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "rounded-lg bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90",
+                    linkFocus,
+                  )}
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
         </motion.nav>
       ) : null}

@@ -1,16 +1,18 @@
+import express, { type Express, type Request, type Response } from "express"
+import { toNodeHandler } from "better-auth/node"
 
-import express, { Router, type Express, type Request, type Response } from 'express';
-import router from './routes/index.ts';
+import { auth } from "./config/auth.ts"
+import router from "./routes/index.ts"
 
+const app: Express = express()
 
-const app: Express = express();
+// Better Auth owns /api/auth/* — registration, sign-in, sign-out and sessions.
+app.all("/api/auth/*splat", toNodeHandler(auth))
 
-app.use('/api/v1',router)
+app.use("/api/v1", router)
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('rail body ');
-});
+app.get("/", (_req: Request, res: Response) => {
+  res.send("rail body ")
+})
 
-// app.listen(3000);
-
-export default app;
+export default app
