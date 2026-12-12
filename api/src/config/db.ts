@@ -1,8 +1,10 @@
 import { MongoClient } from 'mongodb';
 import 'dotenv/config'
 
+const configuredUri = process.env.MONGODB_URI?.trim();
+
 const uri =
-  process.env.MONGODB_URI ??
+  configuredUri ||
   `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.vyu58ag.mongodb.net/`;
 
 export const client = new MongoClient(uri);

@@ -20,6 +20,7 @@ const navigation = [
   { label: "Home", href: "/" },
   { label: "Routes", href: "/routes" },
   { label: "My Bookings", href: "/bookings" },
+  { label: "About Us ", href: "/about" },
 ]
 
 const linkFocus =
@@ -229,19 +230,20 @@ export function SiteHeader() {
             <span aria-hidden="true" className="size-9 rounded-full bg-muted" />
           ) : user ? (
             <>
+              <span className="flex items-center gap-2 rounded-lg border border-border py-1.5 pl-1.5 pr-3">
+                <Avatar user={user} />
+                <span className="hidden max-w-24 truncate text-sm font-semibold text-foreground lg:inline">
+                  {user.name}
+                </span>
+              </span>
               <Link
                 href="/dashboard"
-                title="Open dashboard"
-                aria-label={`Open dashboard for ${user.name}`}
                 className={cn(
-                  "flex items-center gap-2 rounded-lg border border-border py-1.5 pl-1.5 pr-3 transition-colors hover:border-ring/40 hover:bg-muted",
+                  "rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:border-ring/40 hover:bg-muted",
                   linkFocus,
                 )}
               >
-                <Avatar user={user} />
-                <span className="max-w-28 truncate text-sm font-semibold text-foreground">
-                  {user.name}
-                </span>
+                Dashboard
               </Link>
               <button
                 type="button"

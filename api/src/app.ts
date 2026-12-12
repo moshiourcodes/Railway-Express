@@ -9,6 +9,7 @@ const app: Express = express()
 // Better Auth owns /api/auth/* — registration, sign-in, sign-out and sessions.
 app.all("/api/auth/*splat", toNodeHandler(auth))
 
+app.use(express.json())
 app.use("/api/v1", router)
 
 app.get("/", (_req: Request, res: Response) => {
